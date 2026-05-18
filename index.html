@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Oziq-ovqat Market - Sifatli Tanlov Makoni</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Roboto', sans-serif; }
+    body { background-color: #f4f6f9; color: #333; }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; width: 100%;
+      background: white; display: flex; justify-content: space-around;
+      padding: 10px 0; border-top: 1px solid #eee; z-index: 2000;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+    }
+    .nav-item {
+      text-align: center; cursor: pointer; color: #999; flex: 1; font-size: 11px;
+      position: relative; transition: 0.3s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .nav-item.active { color: #4CAF50; }
+    .nav-item .icon { font-size: 26px; margin-bottom: 2px; }
+    
+    .badge {
+      position: absolute; top: -2px; right: 25%;
+      background: #ff4757; color: white; border-radius: 50%;
+      padding: 2px 6px; font-size: 10px; font-weight: bold;
+    }
+
+    .page { display: none; padding: 15px 15px 90px 15px; min-height: 100vh; }
+    .page.active { display: block; }
+
+    .header {
+      text-align: center;
+      padding: 40px 20px;
+      background: linear-gradient(135deg, #4CAF50 0%, #2e7d32 100%);
+      color: white;
+      border-radius: 0 0 30px 30px;
+      margin: -15px -15px 25px -15px;
+    }
+
+    .brand-logo {
+      width: 90px; height: 90px; border-radius: 50%;
+      background: white; padding: 5px; margin: 0 auto 15px auto;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2); object-fit: cover; display: block;
+    }
+
+    .promo-text {
+      font-size: 14px; font-style: italic; color: #e8f5e9; margin-top: 10px;
+      font-weight: bold; background: rgba(0, 0, 0, 0.15); padding: 8px;
+      border-radius: 20px; display: inline-block;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 12px;
+    }
+
+    .card {
+      background: white; border-radius: 15px; overflow: hidden;
+      position: relative; box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+
+    .heart-btn {
+      position: absolute; top: 10px; right: 10px;
+      background: rgba(255, 255, 255, 0.9); border: none; border-radius: 50%;
+      width: 32px; height: 32px; cursor: pointer; font-size: 18px;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.15); transition: 0.2s;
+      z-index: 10;
+    }
+    .heart-btn.is-fav { color: #ff4757; }
+
+    .card-img { width: 100%; height: 140px; object-fit: cover; }
+    .card-info { padding: 10px; text-align: center; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between; }
+    .price { font-weight: bold; color: #4CAF50; margin: 4px 0 8px 0; }
+
+    .btn-group { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+    .buy-btn {
+      display: block; background: #4CAF50; color: white; text-decoration: none;
+      padding: 8px; border-radius: 8px; font-size: 12px; font-weight: bold; text-align: center;
+    }
+    .cart-btn {
+      display: block; background: #ff9800; color: white; border: none;
+      padding: 8px; border-radius: 8px; font-size: 12px; font-weight: bold; cursor: pointer;
+    }
+
+    .contact-btn {
+      display: flex; align-items: center; justify-content: center;
+      background: white; padding: 15px; border-radius: 15px;
+      margin-bottom: 10px; text-decoration: none; color: #333; font-weight: bold;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.05);
+    }
+
+    .cart-summary {
+      background: white; padding: 20px; border-radius: 15px;
+      margin-top: 20px; box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+      text-align: center;
+    }
+    .total-price { font-size: 20px; font-weight: bold; color: #2e7d32; margin-bottom: 15px; }
+
+    .info-card, .settings-group {
+      background: white; padding: 20px; border-radius: 15px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.05); margin-bottom: 15px;
+    }
+    .info-card h3, .settings-group h3 { color: #2e7d32; margin-bottom: 10px; border-bottom: 2px solid #e8f5e9; padding-bottom: 5px; }
+    .info-card p { font-size: 14px; line-height: 1.6; color: #555; margin-bottom: 8px; }
+    
+    .lang-btn {
+      display: flex; align-items: center; justify-content: space-between;
+      width: 100%; padding: 12px 15px; background: #f8f9fa; border: 1px solid #eee;
+      border-radius: 10px; margin-bottom: 8px; font-size: 14px; font-weight: bold;
+      cursor: pointer; transition: 0.2s;
+    }
+    .lang-btn:hover { background: #e8f5e9; border-color: #4CAF50; }
+    .lang-btn.active { background: #e8f5e9; border-color: #4CAF50; color: #2e7d32; }
+    
+    .toggle-switch {
+      display: flex; justify-content: space-between; align-items: center; padding: 12px 5px;
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- ASOSIY SAHIFA -->
+<div id="home" class="page active">
+  <div class="header">
+    <img src="https://images.unsplash.com/photo-1614027164847-1b2809eb7b9b?w=300" alt="Leopard Market" class="brand-logo">
+    <h2 data-lang="main_title">OZIQ-OVQAT MARKET</h2>
+    <p data-lang="main_subtitle">Sifatli mahsulotlar arzon narxlarda</p>
+    <div class="promo-text" data-lang="promo_text">⚡️ Bugun buyurtma bering, eng saralarini uyingizga yetkazamiz!</div>
+  </div>
+  <div class="grid" id="main-grid"></div>
+</div>
+
+<!-- BIZ HAQIMIZDA -->
+<div id="portfolio" class="page">
+  <div class="header">
+    <h2 data-lang="about_title">BIZ HAQIMIZDA</h2>
+    <p data-lang="about_subtitle">Sizga xizmat ko‘rsatishdan mamnunmiz</p>
+  </div>
+  
+  <div class="info-card">
+    <h3 data-lang="addr_title">📍 Bizning Manzil</h3>
+    <p><strong data-lang="addr_region">Viloyat:</strong> <span data-lang="addr_region_val">Farg‘ona viloyati</span></p>
+    <p><strong data-lang="addr_district">Tuman:</strong> <span data-lang="addr_district_val">O‘zbekiston tumani</span></p>
+    <p><strong data-lang="addr_village">Qishloq:</strong> <span data-lang="addr_village_val">Paxta bo‘ston qishlog‘i</span></p>
+  </div>
+
+  <div class="info-card">
+    <h3 data-lang="work_title">ℹ️ Faoliyatimiz Haqida</h3>
+    <p data-lang="work_p1"><b>Leopard Market</b> — Paxta bo‘ston qishlog‘i va butun tuman ahliga eng saralangan, yangi hamda hamyonbop oziq-ovqat va dehqonchilik mahsulotlarini yetkazib berish maqsadida tashkil etilgan.</p>
+    <p data-lang="work_p2">Biz har bir mahsulotning tozaligi, sifati va tabiiyligiga 100% kafolat beramiz. Buyurtmalaringizni to‘g‘ridan-to‘g‘ri uyingizga tezkor yetkazib berish xizmati mavjud.</p>
+  </div>
+
+  <div class="info-card">
+    <h3>✨ <span data-lang="adv_title">Afzalliklarimiz</span></h3>
+    <p>✅ <span data-lang="adv_1">Har doim yangi va sifatli mahsulotlar</span></p>
+    <p>✅ <span data-lang="adv_2">Bozordagidan arzon va hamyonbop narxlar</span></p>
+    <p>✅ <span data-lang="adv_3">Paxta bo‘ston qishlog‘i bo‘ylab qulay yetkazib berish</span></p>
+    <p>✅ <span data-lang="adv_4">Mijozlarga doimiy xushmuomalalik va a’lo xizmat</span></p>
+  </div>
+</div>
+
+<!-- SARALANGANLAR SAHIFASI -->
+<div id="favorites" class="page">
+  <div class="header">
+    <h2 data-lang="fav_title">SARALANGANLAR</h2>
+    <p data-lang="fav_subtitle">Sizga yoqqan mahsulotlar</p>
+  </div>
+  <div class="grid" id="fav-grid"></div>
+</div>
+
+<!-- SAVAT SAHIFASI -->
+<div id="cart" class="page">
+  <div class="header">
+    <h2 data-lang="cart_title">SAVAT</h2>
+    <p data-lang="cart_subtitle">Siz tanlagan mahsulotlar ro‘yxati</p>
+  </div>
+  <div class="grid" id="cart-grid"></div>
+  
+  <div class="cart-summary" id="cart-summary" style="display: none;">
+    <div class="total-price"><span data-lang="total_sum_text">Umumiy summa:</span> <span id="total-sum">0</span> <span data-lang="currency">so‘m</span></div>
+    <a href="https://t.me/Leopard_market" class="buy-btn" style="padding: 12px; font-size: 15px;" data-lang="checkout_btn">XARIDNI RASMIYLASHTIRISH (TELEGRAM)</a>
+  </div>
+</div>
+
+<!-- ALOQA SAHIFASI -->
+<div id="contact" class="page">
+  <div class="header">
+    <h2 data-lang="contact_title">ALOQA</h2>
+    <p data-lang="contact_subtitle">Biz bilan bog‘laning</p>
+  </div>
+  <!-- Telegram Kanal va Bot tugmalari saqlandi, ortiqcha narsalar olib tashlandi -->
+  <a href="https://t.me/Leopard_market" class="contact-btn">✈️ Telegram: @Leopard_market</a>
+  <a href="https://t.me/Leopard_market_bot" class="contact-btn">🤖 Telegram Bot: @Leopard_market_bot</a>
+  <a href="tel:+998774243637" class="contact-btn">📞 +998 77 424 36 37</a>
+  <a href="tel:+998889590881" class="contact-btn">📞 +998 88 959 08 81</a>
+</div>
+
+<!-- SOZLAMALAR SAHIFASI -->
+<div id="settings" class="page">
+  <div class="header">
+    <h2 data-lang="settings_title">SOZLAMALAR</h2>
+    <p data-lang="settings_subtitle">Dasturni o‘zingizga moslang</p>
+  </div>
+
+  <div class="settings-group">
+    <h3 data-lang="lang_section">🌐 Tillar / Тиллер / Языки / Languages</h3>
+    <button class="lang-btn active" id="btn-uz" onclick="changeLang('uz')"><span>🇺🇿 O'zbek tili</span> <span class="check-mark">✓</span></button>
+    <button class="lang-btn" id="btn-kg" onclick="changeLang('kg')"><span>🇰🇬 Qirg'iz tili</span> <span class="check-mark"></span></button>
+    <button class="lang-btn" id="btn-ru" onclick="changeLang('ru')"><span>🇷🇺 Русский язык</span> <span class="check-mark"></span></button>
+    <button class="lang-btn" id="btn-en" onclick="changeLang('en')"><span>🇬🇧 English</span> <span class="check-mark"></span></button>
+  </div>
+
+  <div class="settings-group">
+    <h3 data-lang="notif_title">🔔 Bildirishnomalar</h3>
+    <div class="toggle-switch">
+      <span data-lang="notif_text">Yangi chegirmalar haqida xabar berish</span>
+      <input type="checkbox" checked style="width: 20px; height: 20px; accent-color: #4CAF50;">
+    </div>
+  </div>
+
+  <div class="settings-group" style="text-align: center; color: #999; font-size: 12px;">
+    <p>Leopard Market v2.0</p>
+    <p data-lang="copyright">© 2026 Barcha huquqlar himoyalangan</p>
+  </div>
+</div>
+
+<!-- PASHTKI NAVIGATSIYA -->
+<div class="bottom-nav">
+  <div class="nav-item active" onclick="nav('home', this)">
+    <span class="icon">🏠</span><span data-lang="menu_home">Asosiy</span>
+  </div>
+  <div class="nav-item" onclick="nav('portfolio', this)">
+    <span class="icon">💼</span><span data-lang="menu_about">Biz haqimizda</span>
+  </div>
+  <div class="nav-item" onclick="nav('favorites', this)">
+    <span class="icon">❤️</span><span data-lang="menu_fav">Saralangan</span><span class="badge" id="fav-badge" style="display:none;">0</span>
+  </div>
+  <div class="nav-item" onclick="nav('cart', this)">
+    <span class="icon">🛒</span><span data-lang="menu_cart">Savat</span><span class="badge" id="cart-badge" style="display:none;">0</span>
+  </div>
+  <div class="nav-item" onclick="nav('contact', this)">
+    <span class="icon">📞</span><span data-lang="menu_contact">Aloqa</span>
+  </div>
+  <div class="nav-item" onclick="nav('settings', this)">
+    <span class="icon">⚙️</span><span data-lang="menu_settings">Sozlamalar</span>
+  </div>
+</div>
+
+<script>
+const productsData = [
+  { id: 1, name: { uz: "Olma", kg: "Алма", ru: "Яблоко", en: "Apple" }, price: 15000, img: "https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?w=300&auto=format&fit=crop&q=60" },
+  { id: 2, name: { uz: "Banan", kg: "Банан", ru: "Банан", en: "Banana" }, price: 18000, img: "https://images.unsplash.com/photo-1574226516831-e1dff420e12f?w=300&auto=format&fit=crop&q=60" },
+  { id: 3, name: { uz: "Uzum", kg: "Жүзүм", ru: "Виноград", en: "Grapes" }, price: 25000, img: "https://images.unsplash.com/photo-1537640538966-79f369143f8f?w=300&auto=format&fit=crop&q=60" },
+  { id: 4, name: { uz: "Apelsin", kg: "Апельсин", ru: "Апельсин", en: "Orange" }, price: 20000, img: "https://images.unsplash.com/photo-1547514701-42782101795e?w=300&auto=format&fit=crop&q=60" },
+  { id: 5, name: { uz: "Anor", kg: "Анар", ru: "Гранат", en: "Pomegranate" }, price: 30000, img: "https://images.unsplash.com/photo-1601493700631-2b16ec4b4716?w=300&auto=format&fit=crop&q=60" },
+  { id: 6, name: { uz: "Kartoshka", kg: "Картошка", ru: "Картошка", en: "Potato" }, price: 8000, img: "https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=300&auto=format&fit=crop&q=60" },
+  { id: 7, name: { uz: "Piyoz", kg: "Пияз", ru: "Лук", en: "Onion" }, price: 6000, img: "https://images.unsplash.com/photo-1508747703725-719777637510?w=300&auto=format&fit=crop&q=60" },
+  { id: 8, name: { uz: "Sabzi", kg: "Сабиз", ru: "Морковь", en: "Carrot" }, price: 7000, img: "https://images.unsplash.com/photo-1447175008436-054170c2e979?w=300&auto=format&fit=crop&q=60" },
+  { id: 9, name: { uz: "Pomidor", kg: "Помидор", ru: "Помидор", en: "Tomato" }, price: 10000, img: "https://images.unsplash.com/photo-1546094096-0df4bcaaa337?w=300&auto=format&fit=crop&q=60" },
+  { id: 10, name: { uz: "Bodring", kg: "Бадыраң", ru: "Огурец", en: "Cucumber" }, price: 9000, img: "https://images.unsplash.com/photo-1449300079323-02e209d9d3a6?w=300&auto=format&fit=crop&q=60" }
+];
+
+const translations = {
+  uz: {
+    main_title: "OZIQ-OVQAT MARKET", main_subtitle: "Sifatli mahsulotlar arzon narxlarda", promo_text: "⚡️ Bugun buyurtma bering, eng saralarini uyingizga yetkazamiz!",
+    about_title: "BIZ HAQIMIZDA", about_subtitle: "Sizga xizmat ko‘rsatishdan mamnunmiz", addr_title: "📍 Bizning Manzil", addr_region: "Viloyat:", addr_region_val: "Farg‘ona viloyati", addr_district: "Tuman:", addr_district_val: "O‘zbekiston tumani", addr_village: "Qishloq:", addr_village_val: "Paxta bo‘ston qishlog‘i",
+    work_title: "ℹ️ Faoliyatimiz Haqida", work_p1: "<b>Leopard Market</b> — Paxta bo‘ston qishlog‘i va butun tuman ahliga eng saralangan, yangi hamda hamyonbop oziq-ovqat va dehqonchilik mahsulotlarini yetkazib berish maqsadida tashkil etilgan.", work_p2: "Biz har bir mahsulotning tozaligi, sifati va tabiiyligiga 100% kafolat beramiz. Buyurtmalaringizni to‘g‘ridan-to‘g‘ri uyingizga tezkor yetkazib berish xizmati mavjud.",
+    adv_title: "Afzalliklarimiz", adv_1: "Har doim yangi va sifatli mahsulotlar", adv_2: "Bozordagidan arzon va hamyonbop narxlar", adv_3: "Paxta bo‘ston qishlog‘i bo‘ylab qulay yetkazib berish", adv_4: "Mijozlarga doimiy xushmuomalalik va a’lo xizmat",
+    fav_title: "SARALANGANLAR", fav_subtitle: "Sizga yoqqan mahsulotlar", cart_title: "SAVAT", cart_subtitle: "Siz tanlagan mahsulotlar ro‘yxati",
+    total_sum_text: "Umumiy summa:", currency: "so‘m", checkout_btn: "XARIDNI RASMIYLASHTIRISH (TELEGRAM)", contact_title: "ALOQA", contact_subtitle: "Biz bilan bog‘laning",
+    settings_title: "SOZLAMALAR", settings_subtitle: "Dasturni o‘zingizga moslang", lang_section: "🌐 Tillar / Тиллер / Языки / Languages", notif_title: "🔔 Bildirishnomalar", notif_text: "Yangi chegirmalar haqida xabar berish", copyright: "© 2026 Barcha huquqlar himoyalangan",
+    menu_home: "Asosiy", menu_about: "Biz haqimizda", menu_fav: "Saralangan", menu_cart: "Savat", menu_contact: "Aloqa", menu_settings: "Sozlamalar",
+    btn_add_cart: "🛒 Savatga qo‘shish", btn_order: "BUYURTMA", no_favs: "Saralangan mahsulotlar yo'q", cart_empty: "Savatingiz hozircha bo‘sh", btn_delete: "❌ O‘chirish", cart_dona: "dona"
+  },
+  kg: {
+    main_title: "АЗЫК-ТҮЛҮК МАРКЕТИ", main_subtitle: "Сапаттуу азыктар арзан баада", promo_text: "⚡️ Бүгүн заказ бериңиз, эң мыктыларын үйүңүзгө жеткиребиз!",
+    about_title: "БИЗ ЖӨНҮНДӨ", about_subtitle: "Сизге кызмат кылууга кубанычтабыз", addr_title: "📍 Биздин дарек", addr_region: "Облус:", addr_region_val: "Фергана облусу", addr_district: "Район:", addr_district_val: "Өзбекстан району", addr_village: "Айыл:", addr_village_val: "Пахта Бостон айылы",
+    work_title: "ℹ️ Биздин ишмердүүлүк", work_p1: "<b>Leopard Market</b> — Пахта Бостон айылынын жана бүткүл райондун тургундарына эң тандалган, жаңы жана арзан азык-түлүк жана айыл чарба азыктарын жеткирүү максатында түзүлгөн.", work_p2: "Биз ар бир продукциянын тазалыгына, сапатына жана табигыйлыгына 100% кепилдик беребиз. Буйрутмаларды түз эле үйүңүзгө тез жеткирүү кызматы бар.",
+    adv_title: "Биздин артыкчылыктар", adv_1: "Ар дайым жаңы жана сапаттуу азыктар", adv_2: "Базардагыдан арзан жана жеткиликтүү баалар", adv_3: "Пахта Бостон айыл аймагы боюнча ыңгайлуу жеткирүү", adv_4: "Кардарларга дайыма сылыктык жана мыкты кызмат көрсөтүү",
+    fav_title: "ТАНДАЛГАНДАР", fav_subtitle: "Сизге жаккан азыктар", cart_title: "КОРЗИНА", cart_subtitle: "Сиз тандаган азыктардын тизмеси",
+    total_sum_text: "Жалпы суммасы:", currency: "сом", checkout_btn: "САТЫП АЛУУНУ СЫРТКА ЧЫГАРУУ (TELEGRAM)", contact_title: "БАЙЛАНЫШ", contact_subtitle: "Биз менен байланышыңыз",
+    settings_title: "ЖӨНДӨӨЛӨР", settings_subtitle: "Тиркемени өзүңүзгө ыңгайлаштырыңыз", lang_section: "🌐 Tillar / Тиллер / Языки / Languages", notif_title: "🔔 Билдирүүлөр", notif_text: "Жаңы арзандатуулар жөнүндө кабарлоо", copyright: "© 2026 Бардык укуктар корголгон",
+    menu_home: "Башкы", menu_about: "Биз жөнүндө", menu_fav: "Тандалган", menu_cart: "Корзина", menu_contact: "Байланыш", menu_settings: "Жөндөөлөр",
+    btn_add_cart: "🛒 Корзинага кошуу", btn_order: "ЗАКАЗ БЕРҮҮ", no_favs: "Тандалган азыктар жок", cart_empty: "Корзинаңыз азырынча бош", btn_delete: "❌ Өчүрүү", cart_dona: "даана"
+  },
+  ru: {
+    main_title: "ПРОДУКТОВЫЙ МАРКЕТ", main_subtitle: "Качественные продукты по доступным ценам", promo_text: "⚡️ Закажите сегодня, и мы доставим лучшее прямо к вам домой!",
+    about_title: "О НАС", about_subtitle: "Мы рады обслуживать вас", addr_title: "📍 Наш Адрес", addr_region: "Область:", addr_region_val: "Ферганская область", addr_district: "Район:", addr_district_val: "Узбекистанский район", addr_village: "Село:", addr_village_val: "село Пахта Бостон",
+    work_title: "ℹ️ О нашей деятельности", work_p1: "<b>Leopard Market</b> — создан с целью доставки лучших, свежих и доступных продуктов питания и сельскохозяйственной продукции жителям села Пахта Бостон и всего района.", work_p2: "Мы гарантируем 100% чистоту, качество и натуральность каждого продукта. Доступна быстрая доставка ваших заказов прямо на дом.",
+    adv_title: "Наши преимущества", adv_1: "Всегда свежие и качественные продукты", adv_2: "Цены ниже рыночных и доступные", adv_3: "Удобная доставка по селу Пахта Бостон", adv_4: "Постоянная вежливость и отличный сервис для клиентов",
+    fav_title: "ИЗБРАННОЕ", fav_subtitle: "Продукты, которые вам понравились", cart_title: "КОРЗИНА", cart_subtitle: "Список выбранных вами товаров",
+    total_sum_text: "Общая сумма:", currency: "сум", checkout_btn: "ОФОРМИТЬ ЗАКАЗ (TELEGRAM)", contact_title: "КОНТАКТЫ", contact_subtitle: "Свяжитесь с нами",
+    settings_title: "НАСТРОЙКИ", settings_subtitle: "Настройте приложение под себя", lang_section: "🌐 Tillar / Тиллер / Языки / Languages", notif_title: "🔔 Уведомления", notif_text: "Уведомлять о новых скидках", copyright: "© 2026 Все права защищены",
+    menu_home: "Главная", menu_about: "О нас", menu_fav: "Избранное", menu_cart: "Корзина", menu_contact: "Контакты", menu_settings: "Настройки",
+    btn_add_cart: "🛒 В корзину", btn_order: "ЗАКАЗАТЬ", no_favs: "Нет избранных товаров", cart_empty: "Ваша корзина пока пуста", btn_delete: "❌ Удалить", cart_dona: "шт"
+  },
+  en: {
+    main_title: "GROCERY MARKET", main_subtitle: "Quality products at affordable prices", promo_text: "⚡️ Order today, we will deliver the best to your home!",
+    about_title: "ABOUT US", about_subtitle: "We are pleased to serve you", addr_title: "📍 Our Address", addr_region: "Region:", addr_region_val: "Fergana region", addr_district: "District:", addr_district_val: "Uzbekistan district", addr_village: "Village:", addr_village_val: "Pakhta Boston village",
+    work_title: "ℹ️ About Our Business", work_p1: "<b>Leopard Market</b> — was established to deliver the finest, fresh, and affordable food and agricultural products to the residents of Pakhta Boston village and the entire district.", work_p2: "We guarantee 100% cleanliness, quality, and naturalness of every product. Fast delivery service straight to your home is available.",
+    adv_title: "Our Advantages", adv_1: "Always fresh and quality products", adv_2: "Prices lower than the market and affordable", adv_3: "Convenient delivery across Pakhta Boston village", adv_4: "Constant politeness and excellent customer service",
+    fav_title: "FAVORITES", fav_subtitle: "Products you liked", cart_title: "CART", cart_subtitle: "List of products you selected",
+    total_sum_text: "Total amount:", currency: "soum", checkout_btn: "CHECKOUT ORDER (TELEGRAM)", contact_title: "CONTACTS", contact_subtitle: "Get in touch with us",
+    settings_title: "SETTINGS", settings_subtitle: "Customize the app for yourself", lang_section: "🌐 Tillar / Тиллер / Языки / Languages", notif_title: "🔔 Notifications", notif_text: "Notify about new discounts", copyright: "© 2026 All rights reserved",
+    menu_home: "Home", menu_about: "About us", menu_fav: "Favorites", menu_cart: "Cart", menu_contact: "Contact", menu_settings: "Settings",
+    btn_add_cart: "🛒 Add to Cart", btn_order: "ORDER", no_favs: "No favorite products", cart_empty: "Your cart is empty", btn_delete: "❌ Delete", cart_dona: "pcs"
+  }
+};
+
+let currentLang = localStorage.getItem('selectedLang') || 'uz';
+let favs = JSON.parse(localStorage.getItem('favs')) || [];
+let cart = JSON.parse(localStorage.getItem('cart')) || [];
+
+function nav(id, el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  el.classList.add('active');
+  if(id === 'favorites') renderFavs();
+  if(id === 'cart') renderCart();
+}
+
+function toggleFav(id) {
+  if(favs.includes(id)) {
+    favs = favs.filter(favId => favId !== id);
+  } else {
+    favs.push(id);
+  }
+  localStorage.setItem('favs', JSON.stringify(favs));
+  render();
+  renderFavs();
+}
+
+function addToCart(id) {
+  let cartItem = cart.find(item => item.id === id);
+  if(cartItem) {
+    cartItem.qty += 1;
+  } else {
+    cart.push({id: id, qty: 1});
+  }
+  localStorage.setItem('cart', JSON.stringify(cart));
+  updateBadges();
+}
+
+function removeFromCart(id) {
+  cart = cart.filter(item => item.id !== id);
+  localStorage.setItem('cart', JSON.stringify(cart));
+  renderCart();
+}
+
+function updateBadges() {
+  const favBadge = document.getElementById('fav-badge');
+  const cartBadge = document.getElementById('cart-badge');
+  
+  if(favs.length > 0) { favBadge.innerText = favs.length; favBadge.style.display = 'block'; }
+  else { favBadge.style.display = 'none'; }
+  
+  let totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+  if(totalQty > 0) { cartBadge.innerText = totalQty; cartBadge.style.display = 'block'; }
+  else { cartBadge.style.display = 'none'; }
+}
+
+function changeLang(lang) {
+  currentLang = lang;
+  localStorage.setItem('selectedLang', lang);
+  
+  document.querySelectorAll('[data-lang]').forEach(el => {
+    const key = el.getAttribute('data-lang');
+    if (translations[lang][key]) {
+      el.innerHTML = translations[lang][key];
+    }
+  });
+
+  document.querySelectorAll('.lang-btn').forEach(btn => {
+    btn.classList.remove('active');
+    btn.querySelector('.check-mark').innerText = '';
+  });
+  document.getElementById('btn-' + lang).classList.add('active');
+  document.getElementById('btn-' + lang).querySelector('.check-mark').innerText = '✓';
+
+  render();
+  renderFavs();
+  renderCart();
+}
+
+function render(){
+  document.getElementById('main-grid').innerHTML = productsData.map(p => {
+    const isFav = favs.includes(p.id) ? 'is-fav' : '';
+    const heartIcon = favs.includes(p.id) ? '❤️' : '🤍';
+    const productName = p.name[currentLang] || p.name['uz'];
+    return `
+      <div class="card">
+        <div style="position:relative;">
+          <button class="heart-btn ${isFav}" onclick="toggleFav(${p.id})">${heartIcon}</button>
+          <img src="${p.img}" class="card-img" alt="${productName}">
+        </div>
+        <div class="card-info">
+          <h4>${productName}</h4>
+          <p class="price">${p.price.toLocaleString()} ${translations[currentLang].currency}</p>
+          <div class="btn-group">
+            <button class="cart-btn" onclick="addToCart(${p.id})">${translations[currentLang].btn_add_cart}</button>
+            <a class="buy-btn" href="https://t.me/Leopard_market">${translations[currentLang].btn_order}</a>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+  updateBadges();
+}
+
+function renderFavs() {
+  const favProducts = productsData.filter(p => favs.includes(p.id));
+  if(favProducts.length === 0) {
+    document.getElementById('fav-grid').innerHTML = `<p style="grid-column:1/-1; text-align:center; color:#999; margin-top:20px;">${translations[currentLang].no_favs}</p>`;
+    return;
+  }
+  document.getElementById('fav-grid').innerHTML = favProducts.map(p => {
+    const productName = p.name[currentLang] || p.name['uz'];
+    return `
+      <div class="card">
+        <div style="position:relative;">
+          <button class="heart-btn is-fav" onclick="toggleFav(${p.id})">❤️</button>
+          <img src="${p.img}" class="card-img" alt="${productName}">
+        </div>
+        <div class="card-info">
+          <h4>${productName}</h4>
+          <p class="price">${p.price.toLocaleString()} ${translations[currentLang].currency}</p>
+          <div class="btn-group">
+            <button class="cart-btn" onclick="addToCart(${p.id})">${translations[currentLang].btn_add_cart}</button>
+            <a class="buy-btn" href="https://t.me/Leopard_market">${translations[currentLang].btn_order}</a>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderCart() {
+  const cartGrid = document.getElementById('cart-grid');
+  const cartSummary = document.getElementById('cart-summary');
+  
+  if(cart.length === 0) {
+    cartGrid.innerHTML = `
+      <div style="grid-column:1/-1; text-align: center; color: #999; margin-top: 40px; width:100%;">
+        <span style="font-size: 48px;">🛒</span>
+        <p>${translations[currentLang].cart_empty}</p>
+      </div>`;
+    cartSummary.style.display = 'none';
+    updateBadges();
+    return;
+  }
+
+  let totalSum = 0;
+  
+  cartGrid.innerHTML = cart.map(item => {
+    const p = productsData.find(prod => prod.id === item.id);
+    if(!p) return '';
+    const itemTotal = p.price * item.qty;
+    totalSum += itemTotal;
+    const productName = p.name[currentLang] || p.name['uz'];
+    
+    return `
+      <div class="card">
+        <img src="${p.img}" class="card-img" alt="${productName}">
+        <div class="card-info">
+          <h4>${productName} (${item.qty} ${translations[currentLang].cart_dona})</h4>
+          <p class="price">${itemTotal.toLocaleString()} ${translations[currentLang].currency}</p>
+          <div class="btn-group">
+            <button class="cart-btn" style="background:#ff4757;" onclick="removeFromCart(${p.id})">${translations[currentLang].btn_delete}</button>
+            <a class="buy-btn" href="https://t.me/Leopard_market">${translations[currentLang].btn_order}</a>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  document.getElementById('total-sum').innerText = totalSum.toLocaleString();
+  cartSummary.style.display = 'block';
+  updateBadges();
+}
+
+changeLang(currentLang);
+</script>
+
+</body>
+</html>
